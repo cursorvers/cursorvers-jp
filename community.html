@@ -199,25 +199,14 @@
           if (email) {
             const optIn = document.getElementById('opt-in').checked;
 
-            const response = await fetch(API_ENDPOINT, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                email: email,
-                opt_in_email: optIn
-              })
-            });
-
-            if (!response.ok) {
-              throw new Error('メール登録に失敗しました');
-            }
-
+            // メールはここでは送らない。LINE 連携（Step2）のときに id_token と一緒に送り、
+            // サーバーが確認メールを1通だけ送る（members への反映はメール内リンクの確認後）
             sessionStorage.setItem('savedEmail', email);
             sessionStorage.setItem('savedOptIn', optIn.toString());
             savedEmail = email;
             savedOptIn = optIn;
 
-            message = '✅ メール登録が完了しました！\n\n次に、LINEアカウントと連携して登録を完了してください。';
+            message = '次に、LINEアカウントと連携してください。\n連携後、入力したメールアドレスに確認メールが届きます（確定は LINE アプリの中で行います）。';
           } else {
             message = 'LINEアカウントで登録を完了してください。';
           }
@@ -264,11 +253,6 @@
 
         lineLoginMessage.textContent = 'LINEログイン中...';
 
-        const params = new URLSearchParams(window.location.search);
-        if (params.has('liffId')) {
-          liffId = params.get('liffId');
-        }
-
         await liff.init({ liffId: liffId });
 
         if (!liff.isLoggedIn()) {
@@ -288,14 +272,20 @@
 
     async function linkLineAccount() {
       try {
-        const profile = await liff.getProfile();
+        // サーバーは本文の line_user_id を信用しない。ID トークンをサーバー側で検証して LINE ID を取り出す。
+        // LIFF アプリの Scope に openid が必要（LINE Developers コンソール）。
+        const idToken = liff.getIDToken();
+        if (!idToken) {
+          throw new Error('LINEの認証情報を取得できませんでした。もう一度ログインしてください。');
+        }
+        const profile = await liff.getProfile(); // 表示用のみ
         lineUserId = profile.userId;
 
         const storedEmail = sessionStorage.getItem('savedEmail');
         const storedOptIn = sessionStorage.getItem('savedOptIn') === 'true';
 
         const payload = {
-          line_user_id: lineUserId,
+          id_token: idToken,
           opt_in_email: storedOptIn
         };
 
@@ -310,7 +300,14 @@
         });
 
         if (!response.ok) {
-          throw new Error('LINE連携に失敗しました');
+          if (response.status === 401) {
+            // ID トークンの期限切れなど → ログインし直し
+            liff.logout();
+            throw new Error('LINEの認証の有効期限が切れました。もう一度お試しください。');
+          }
+          throw new Error(response.status === 429
+            ? '短時間に操作が集中しています。しばらくしてからお試しください。'
+            : 'LINE連携に失敗しました');
         }
 
         sessionStorage.removeItem('savedEmail');
@@ -319,6 +316,10 @@
         lineLoginSection.classList.add('hidden');
         completeSection.classList.remove('hidden');
         userEl.textContent = `LINE User ID: ${lineUserId.substring(0, 8)}...`;
+        if (response.status === 202) {
+          // メールの登録はまだ完了していない（LINE アプリ内の確認ページで「確定する」を押したときに反映。第3弾）
+          userEl.textContent += '\n確認メールを送りました。15分以内に、この LINE アカウントが入ったスマートフォンでメール内のリンクを開き（LINE アプリで開きます）、「確定する」を押すと、メールアドレスの登録が完了します。パソコンや別の LINE アカウントでは確定できません。';
+        }
 
       } catch (error) {
         console.error('Link Error:', error);
