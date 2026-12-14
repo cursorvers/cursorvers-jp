@@ -268,14 +268,18 @@
              (b) CLINIC の札 (動画 y 743) を注記の下 (字の塊の上 + 526) に出す: ty ≥ 327 − 203·M
            M = 拡大後の 1 動画px の画面px = k · max(W/1920, H/1080)。H は 100vh (hero の min-height)。
            左上の計測 HUD (動画 x 150〜329・y 175〜298) はどの拡大でも画面の外へ出る (CSS では両立できない)。 */
+        /* 1024px 以上でも右寄せ (1279px 以下の規則と同じ) にする。右寄せでないと 16:9 より縦長の画面 (1280×800 など) で
+           cover の左右の切り抜きが中央寄せになり、支点 (右端) からの式 x' = W − M·(1920 − vx) より右へずれる。 */
         @media (min-width: 1024px) {
             .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
+                object-position: 100% 50%;
                 transform-origin: 100% 50%;
                 transform: translateY(max(109px - 50vh + 278 * (1.75 * max(100vw / 1920, 100vh / 1080)), 327px - 203 * (1.75 * max(100vw / 1920, 100vh / 1080)))) scale(1.75);
             }
         }
         @media (min-width: 1024px) and (min-aspect-ratio: 19/10) {
             .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
+                object-position: 100% 50%;
                 transform: translateY(max(109px - 50vh + 278 * (1.3 * max(100vw / 1920, 100vh / 1080)), 327px - 203 * (1.3 * max(100vw / 1920, 100vh / 1080)))) scale(1.3);
             }
         }
