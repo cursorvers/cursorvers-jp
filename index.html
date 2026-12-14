@@ -232,6 +232,135 @@
             width: 100%;
         }
 
+        /* --- ヒーローの背景の切り替え。切り替えは #main の data-hero-bg の 1 か所だけ。
+           "camera-b" = 動画 (assets/hero-bg/。止め絵は reduced-motion)。属性を消すか別の値にすると現行の 3D (#heroFx) と .hero-mono__veil に戻る。
+           動画に焼いた白い面は幅で動く字に追従しないので、字の後ろの白い面は CSS (.hero-bg-fade) で作る。--- */
+        .hero-bg-video {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #FDFDFE;
+            display: none;
+        }
+        .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
+            display: block;
+        }
+        /* 1279px 以下では動画 (PC 版は横に長い) を右寄せにして、病院と札が右端で切れないようにする。左は .hero-bg-fade の下になる。 */
+        @media (max-width: 1279px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
+                object-position: 100% 50%;
+            }
+        }
+        /* 768〜1023px の縦長 (768×1024 など): 動画は高さいっぱいで病院が字のかたまりの下に隠れるので、枠を 190px 上へ伸ばして (拡大して) 病院の上半を字の上に出す。 */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
+                top: -190px;
+                height: calc(100% + 190px);
+            }
+        }
+        /* camera-b のときだけ出る白い面。video の上・字の下。字の塊 (.hero-content > div) を基準に置く。JS 不要。3D の版 (.hero-mono__veil) は触らない。
+           1280px 以上: 枠の左から画面の左端まで・右は字の右端より少し先までを白にして、右・上・下へ向かってなだらかに透明へ抜く (横の gradient を mask の縦の gradient で抜く)。
+           1279px 以下: 下の media query で「字のかたまりに寄せた楕円」に置き換える。 */
+        .hero-bg-fade {
+            display: none;
+        }
+        .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+            display: block;
+            position: absolute;
+            z-index: -1;
+            top: -220px;
+            bottom: -120px;
+            left: calc((100% - 100vw) / 2);
+            pointer-events: none;
+            width: calc(100vw + 90px);
+            --fade-solid: calc(100vw - 36px);
+            --fade-top-a: 90px;
+            --fade-top-b: 145px;
+            --fade-bottom-a: calc(100% - 114px);
+            --fade-bottom-b: calc(100% - 70px);
+            background: linear-gradient(90deg, #FFFFFF 0, #FFFFFF var(--fade-solid), rgba(255,255,255,0) 100%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) var(--fade-top-a), #000 var(--fade-top-b), #000 var(--fade-bottom-a), rgba(0,0,0,0) var(--fade-bottom-b), rgba(0,0,0,0) 100%);
+            mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,0) var(--fade-top-a), #000 var(--fade-top-b), #000 var(--fade-bottom-a), rgba(0,0,0,0) var(--fade-bottom-b), rgba(0,0,0,0) 100%);
+        }
+        /* 1280px 以上: 上端はバッジの上 (枠の上 + 4〜44px) で抜き、下端は案内の行の下で抜く。字の右端は 枠の左 + 701px (枠は max-w-5xl の中央)。 */
+        @media (min-width: 1280px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                --fade-top-a: 224px;
+                --fade-top-b: 264px;
+                --fade-bottom-a: calc(100% - 110px);
+                --fade-bottom-b: calc(100% - 50px);
+                width: calc(70.8vw - 15px); --fade-solid: calc(50vw + 204px);
+            }
+        }
+        /* 1279px 以下: 白い面を字のかたまり (バッジ・見出し・小見出し・ボタン・案内の行) の外形に寄せた楕円にする。画面の幅いっぱい・高さの半分を覆う箱にはしない。
+           縦は radial の mask (楕円の中心 = 字のかたまりの中央) で上下へ 120px 以上かけて抜くので、上下の辺はまっすぐにならない。
+           横は右への gradient で 150px かけて抜く (左は画面の左端まで白)。掛け算なので角は出ない。字の画素の下は全部白 (alpha 1)。
+           スマホ: 字は幅いっぱいなので右は画面の右端まで白。中心は字の中央より 30px 上 (下の病院を見せるため)。
+           楕円は縦 420px・白い部分 70% (中央の列で 294px まで白、残り 126px で抜く)。字の四隅 (中央から ±171px・±279px) は半径の 67% までに入るので白。 */
+        @media (max-width: 1279px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                top: calc(50% - 410px);
+                bottom: auto;
+                height: 840px;
+                left: calc(50% - 347px);
+                width: 670px;
+                --fade-solid: calc(100vw + 140px);
+                background: linear-gradient(90deg, #FFFFFF 0, #FFFFFF var(--fade-solid), rgba(255,255,255,0) calc(var(--fade-solid) + 150px));
+                -webkit-mask-image: radial-gradient(ellipse 1400px 420px at 50% 50%, #000 0, #000 70%, rgba(0,0,0,0) 100%);
+                mask-image: radial-gradient(ellipse 1400px 420px at 50% 50%, #000 0, #000 70%, rgba(0,0,0,0) 100%);
+            }
+        }
+        /* 768〜1279px: 字の右端は 枠の左 + 701px (x≈725)。そこから右へ 150px で抜く。字の中央 (x≈375) が楕円の中心。
+           楕円は縦 400px・白い部分 68% (中央の列で 272px まで白、残り 128px で抜く)。字の四隅 (中央から ±351px・±205px) は半径の 58% までに入るので白。 */
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                top: calc(50% + 40px - 400px);
+                height: 800px;
+                left: -164px;
+                width: 1030px;
+                --fade-solid: 874px;
+                -webkit-mask-image: radial-gradient(ellipse 1400px 400px at 50% 50%, #000 0, #000 68%, rgba(0,0,0,0) 100%);
+                mask-image: radial-gradient(ellipse 1400px 400px at 50% 50%, #000 0, #000 68%, rgba(0,0,0,0) 100%);
+            }
+        }
+        /* 768〜890px は字の右端から画面の右端まで 150px 足りないので、右は画面の右端まで白にする (右の辺を出さない)。 */
+        @media (min-width: 768px) and (max-width: 890px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                --fade-solid: calc(100vw + 140px);
+            }
+        }
+        /* 415〜767px: 670px の箱の右の辺 (694px 以上では左の辺も) が画面の中に入るので、箱を左右へ 160px ずつ伸ばして辺を出さない。
+           字の右端 (画面の右端 - 24px) から 150px で抜く。楕円の中心は字の中央 (670px の箱の中央 = 画面の中央 - 12px) のまま。 */
+        @media (min-width: 415px) and (max-width: 767px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                left: calc(50% - 507px);
+                width: calc(50% + 667px);
+                --fade-solid: calc(50% + 495px);
+                -webkit-mask-image: radial-gradient(ellipse 1400px 420px at calc(50% - 12px) 50%, #000 0, #000 70%, rgba(0,0,0,0) 100%);
+                mask-image: radial-gradient(ellipse 1400px 420px at calc(50% - 12px) 50%, #000 0, #000 70%, rgba(0,0,0,0) 100%);
+            }
+            /* 同じ幅で左上に動画の計測の文字 (FRAME・ALT・AZ) が出て nav の下端で切れるので、上 190px を白にして 320px までなだらかに抜く
+               (画面の上端から。video の上・字の下)。 */
+            .hero-wrapper[data-hero-bg="camera-b"]::before {
+                content: "";
+                position: absolute;
+                z-index: 1;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 320px;
+                pointer-events: none;
+                background: linear-gradient(180deg, #FFFFFF 0, #FFFFFF 190px, rgba(255,255,255,0) 320px);
+            }
+        }
+        .hero-wrapper[data-hero-bg="camera-b"] #heroFx,
+        .hero-wrapper[data-hero-bg="camera-b"] .hero-mono__veil {
+            display: none;
+        }
+
         .glass-nav {
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(12px);
@@ -469,16 +598,53 @@
     </header>
 
     <!-- Hero Section (Video Background - White Base) -->
-    <div class="hero-wrapper" id="main">
+    <div class="hero-wrapper" id="main" data-hero-bg="camera-b">
         <!-- Video Background -->
         <!-- 背景は 3D の白い建築模型 (医療の街区)。.edu 専用の版付き assets/hero3d/hero3d-edu-c8d9cd4b.min.js (cursorvers-inc の assets/hero3d/src/ を commit 37a606d でビルド)。
              load の後のアイドル時に読み込む (LCP は文字)。一時停止のボタンあり (WCAG 2.2.2)。reduced-motion では動かさず 1 枚だけ描く。
              JS やモジュールが失敗しても、文字・ボタン・ナビは HTML と CSS だけで成り立つ。 -->
+        <!-- 背景が data-hero-bg="camera-b" のときに出る動画。スマホの幅の <source> を先に (AGENTS.md の R5)。src に ?v= を付けず、差し替えるときは新しい名前の file にする (R1・R2)。 -->
+        <video class="hero-bg-video" id="heroBgVideo" muted loop playsinline preload="none" aria-hidden="true" poster="assets/hero-bg/hero-bg-camera-b-still-pc-v2.jpg">
+            <source media="(max-width: 767px)" src="assets/hero-bg/hero-bg-camera-b-sp-v4.mp4" type="video/mp4">
+            <source media="(min-width: 768px)" src="assets/hero-bg/hero-bg-camera-b-pc-v2.mp4" type="video/mp4">
+        </video>
         <canvas id="heroFx" aria-hidden="true"></canvas>
         <div class="hero-mono__veil" aria-hidden="true"></div>
         <button type="button" lang="en" class="hero-mono__pause" id="heroPause" aria-pressed="false" data-state="playing" hidden>Pause</button>
         <script>
         (function () {
+            var hero = document.getElementById('main');
+            if (hero && hero.getAttribute('data-hero-bg') === 'camera-b') {
+                // 動画の背景。JS が動かなくても止め絵 (poster) と文字は出る。
+                var video = document.getElementById('heroBgVideo');
+                var pause = document.getElementById('heroPause');
+                if (!video || !pause) return;
+                var narrow = window.matchMedia('(max-width: 767px)');
+                var stills = { narrow: 'assets/hero-bg/hero-bg-camera-b-still-sp-v4.jpg', wide: 'assets/hero-bg/hero-bg-camera-b-still-pc-v2.jpg' };
+                var setStill = function () { video.setAttribute('poster', narrow.matches ? stills.narrow : stills.wide); };
+                setStill();
+                if (narrow.addEventListener) narrow.addEventListener('change', setStill);
+                // 動きを減らす設定では止め絵だけ (動画を読まない)。
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.autoplay = false; return; }
+                video.preload = 'auto';
+                pause.hidden = false;
+                var sync = function () {
+                    var paused = video.paused;
+                    pause.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                    pause.setAttribute('data-state', paused ? 'paused' : 'playing');
+                    pause.textContent = paused ? 'Play' : 'Pause';
+                };
+                pause.addEventListener('click', function () {
+                    if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else { video.pause(); }
+                });
+                video.addEventListener('play', sync);
+                video.addEventListener('pause', sync);
+                video.addEventListener('playing', sync);
+                video.addEventListener('ended', sync);
+                var started = video.play();
+                if (started && started.catch) started.catch(function () { sync(); });
+                return;
+            }
             function go() { var s = document.createElement('script'); s.type = 'module'; s.src = 'assets/hero3d/hero3d-edu-c8d9cd4b.min.js'; document.head.appendChild(s); }
             function idle() { if ('requestIdleCallback' in window) { requestIdleCallback(go, { timeout: 1500 }); } else { setTimeout(go, 600); } }
             if (document.readyState === 'complete') { idle(); } else { window.addEventListener('load', idle, { once: true }); }
@@ -486,7 +652,9 @@
         </script>
 
         <div class="hero-content max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center h-full">
-            <div class="text-left z-10 pt-20 w-full mx-auto md:col-span-2 md:max-w-5xl">
+            <div class="relative text-left z-10 pt-20 w-full mx-auto md:col-span-2 md:max-w-5xl">
+                <!-- camera-b のときだけ出る白い面 (字の後ろ。video の上)。位置はこの枠を基準にする。 -->
+                <div class="hero-bg-fade" aria-hidden="true"></div>
                 <!-- Eyebrow -->
                 <div class="animate-fade-in-up" style="animation-delay: 0.1s;">
                     <span
