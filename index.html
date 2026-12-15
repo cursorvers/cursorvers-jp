@@ -318,75 +318,135 @@
                 radial-gradient(ellipse 330px 70px at 945px 925px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
                 radial-gradient(ellipse 250px 52px at 872px 983px, #000 0, #000 78%, rgba(0,0,0,0) 100%);
         }
-        /* 415〜767px: 字の塊は 枠の左から 0〜380px (600px ではボタンの行が 0〜545px)・上から 83〜532px。
-           楕円 1 = 字の塊: 中心 (180, 312)、白い部分 702×240 (左右は画面の外まで白)。楕円 2 = 600px 以上で右へ出るボタンの行と小見出し: 中心 (400, 330)、白い部分 180×110。
-           左上に動画の計測の文字 (FRAME・ALT・AZ) が出て画面の左端・nav で切れるので、左上の楕円で隠す (帯ではないので下の縁は曲がる)。
-           【案 A】560〜767px は白い面はこのまま。動画 (縦長 720×1280、絵は右下だけ) を右下を支点に 1.7 倍にして、絵を字の右・下に広げる (左上の白い部分と HUD は画面の外へ)。 */
-        @media (min-width: 560px) and (max-width: 767px) {
+        /* 767px 以下 (スマホ・タテ長): 動画は sp-v6 (PC 版と同じ窓 (PC の x 1232〜1840、全高) を Blender から高い解像度で描き直した 1216×2160。病院の街区が中央)。
+           v6 には札・枠・引き出し線・計器は入っていない (r2 の合議の決定)。窓と画角は v5 と同じなので、下の object-position などの規則は v5 のまま。
+           左上の計測 HUD (PC 版 x 150〜329) は窓の外なので、隠すための白い面 (#main::before) は要らない。
+           字の塊は縦中央に置かれ (390×844 で 171〜753、375×667 で 83〜664)、幅はほぼ画面いっぱい。白い面は字の各行の楕円だけにして、
+           行間・字の塊の上下・右のすき間に絵を出す。楕円の位置は字の塊の左上から見た px (fade の枠は 左 −400・上 −300 なので +400・+300)。
+           PC (768px 以上) の規則と pc 用の source は変えない。
+           1279px 以下の object-position: 100% 50% (PC 版を右寄せにする規則) は v6 には合わない。v6 の窓と画角は v5 と同じで、病院の街区は x 100〜520 (608 換算) でほぼ中央なので、
+           767px 以下は 85% のまま (右寄せより左へ。病院のタワーと CORE の位置の両方が 375・390・430 で画面に入る。街区の左端は少し切れる)。 */
+        @media (max-width: 767px) {
+            /* 病院の街区 (動画 y 225〜760) の上 (タワー) を、nav の下〜バッジの上の字のない帯に出す。
+               枠を上へ 9vh 伸ばす (cover の拡大は 390×844 で 0.78 → 0.85 倍。元の画素を引き伸ばない: 608px 幅の source は 390 CSS px より広い)。
+               上端は nav の下で抜く。v4 の時代の 560〜767px の scale(1.7) は、v5 では病院が画面の外へ出るので付けない。 */
             .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
-                transform-origin: 100% 100%;
-                transform: scale(1.7);
+                object-position: 85% 50%;
+                top: -9vh;
+                height: calc(100% + 9vh);
+                -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, #000 80px);
+                mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, #000 80px);
             }
-        }
-        @media (min-width: 415px) and (max-width: 767px) {
-            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
-                top: -330px;
-                left: -450px;
-                width: calc(100% + 900px);
-                height: 1200px;
-                -webkit-mask-image:
-                    radial-gradient(ellipse 975px 333px at 630px 642px, #000 0, #000 72%, rgba(0,0,0,0) 100%),
-                    radial-gradient(ellipse 400px 244px at 850px 660px, #000 0, #000 45%, rgba(0,0,0,0) 100%);
-                mask-image:
-                    radial-gradient(ellipse 975px 333px at 630px 642px, #000 0, #000 72%, rgba(0,0,0,0) 100%),
-                    radial-gradient(ellipse 400px 244px at 850px 660px, #000 0, #000 45%, rgba(0,0,0,0) 100%);
-            }
-            .hero-wrapper[data-hero-bg="camera-b"]::before {
-                content: "";
-                position: absolute;
-                z-index: 1;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 360px;
-                pointer-events: none;
-                background: #FFFFFF;
-                -webkit-mask-image: radial-gradient(ellipse 520px 330px at 60px 0%, #000 0, #000 62%, rgba(0,0,0,0) 100%);
-                mask-image: radial-gradient(ellipse 520px 330px at 60px 0%, #000 0, #000 62%, rgba(0,0,0,0) 100%);
-            }
-        }
-        /* 【案 A】429〜559px (上の 415〜767 の後に置く): 字の塊は上から 83〜485px (注記は 514〜527)。左上の白い面を小さくして、字のない右上に絵を出す。 */
-        @media (min-width: 429px) and (max-width: 559px) {
-            .hero-wrapper[data-hero-bg="camera-b"]::before {
-                -webkit-mask-image: radial-gradient(ellipse 190px 95px at 60px 145px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
-                mask-image: radial-gradient(ellipse 190px 95px at 60px 145px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
-            }
-        }
-        /* 428px 以下 (スマホ): 字は幅いっぱい・塊は 枠の左から 0〜342px・上から 83〜582px。楕円 1 つ: 中心 (171, 334)、白い部分 600×262 (左右は画面の外まで白)。
-           字の上 (nav の下〜バッジの上) と下 (注記の下〜画面の下端) は 90px ほどかけて抜くので、絵が透けて見える。
-           左上の計測の文字 (x 0〜70・y 120〜195) は画面の左端で切れるので、左上の角の小さい楕円 (中心 (0, 150)、白い部分 120×85、その外へ 60px ほどで抜く) で隠す。
-           【案 A】415〜428px もこちらに入れる (415px では注記の下端 556 が白い面の外だった)。左上の楕円は 156×102 まで白。 */
-        @media (max-width: 428px) {
             .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
                 top: -300px;
                 left: -400px;
                 width: calc(100% + 800px);
                 height: 1200px;
-                -webkit-mask-image: radial-gradient(ellipse 800px 349px at 571px 634px, #000 0, #000 75%, rgba(0,0,0,0) 100%);
-                mask-image: radial-gradient(ellipse 800px 349px at 571px 634px, #000 0, #000 75%, rgba(0,0,0,0) 100%);
             }
-            .hero-wrapper[data-hero-bg="camera-b"]::before {
-                content: "";
-                position: absolute;
-                z-index: 1;
-                top: 0;
-                left: 0;
-                width: 260px;
-                height: 340px;
-                pointer-events: none;
-                background: #FFFFFF;
-                -webkit-mask-image: radial-gradient(ellipse 260px 170px at 0px 150px, #000 0, #000 60%, rgba(0,0,0,0) 100%);
-                mask-image: radial-gradient(ellipse 260px 170px at 0px 150px, #000 0, #000 60%, rgba(0,0,0,0) 100%);
+            .hero-wrapper[data-hero-bg="camera-b"]#main::before {
+                content: none;
+            }
+        }
+        /* 428px 以下: 字の塊 (左 24・幅は画面 − 48) は上から バッジ 80〜108 / 見出し 140〜230 / 本文 3 行 262〜379 / ボタン 2 段 419〜517 / 注記 541〜581。 */
+        @media (max-width: 428px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                -webkit-mask-image:
+                    radial-gradient(ellipse 165px 24px at 567px 394px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 50px at 571px 486px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 62px at 571px 621px, #000 0, #000 82%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 150px 60px at 541px 769px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 27px at 571px 862px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+                mask-image:
+                    radial-gradient(ellipse 165px 24px at 567px 394px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 50px at 571px 486px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 62px at 571px 621px, #000 0, #000 82%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 150px 60px at 541px 769px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 27px at 571px 862px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+            }
+        }
+        /* 429〜559px: 字の塊 (左 24・幅は画面 − 48) は上から バッジ 80〜108 / 見出し 140〜230 / 本文 2 行 262〜350 / ボタン 2 段 390〜488 / 注記 512〜532。 */
+        @media (min-width: 429px) and (max-width: 559px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                -webkit-mask-image:
+                    radial-gradient(ellipse 190px 24px at 591px 394px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 210px 50px at 591px 486px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 210px 50px at 591px 606px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 150px 60px at 561px 739px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 210px 27px at 591px 822px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+                mask-image:
+                    radial-gradient(ellipse 190px 24px at 591px 394px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 210px 50px at 591px 486px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 210px 50px at 591px 606px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 150px 60px at 561px 739px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 210px 27px at 591px 822px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+            }
+        }
+        /* 560〜767px: 字の塊 (左 24・幅は画面 − 48。600px で 552) は上から バッジ 80〜108 / 見出し 2 行 140〜230 / 本文 1 行 262〜320 /
+           ボタン 2 つ横並び 360〜402 (0〜535) / 注記 426〜446。 */
+        @media (min-width: 560px) and (max-width: 767px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                -webkit-mask-image:
+                    radial-gradient(ellipse 175px 24px at 572px 394px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 310px 50px at 700px 485px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 310px 36px at 700px 591px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 290px 30px at 667px 681px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 310px 26px at 700px 736px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+                mask-image:
+                    radial-gradient(ellipse 175px 24px at 572px 394px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 310px 50px at 700px 485px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 310px 36px at 700px 591px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 290px 30px at 667px 681px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 310px 26px at 700px 736px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+            }
+        }
+        /* 767px 以下で画面が低い (375×667 など、高さ 700px まで): 字の塊 (581px) が画面のほとんどを占めて、病院の街区が行間の断片にしか出ない。
+           字の塊の余白を詰めて (581 → 約 450px。字の大きさ・行間・文言は変えない) 下へ寄せ、nav の下に絵の帯 (約 110px) を作る。
+           動画は上へ 150px 伸ばして (cover の拡大 0.67 → 0.76 倍)、病院のタワーの上端と CORE / RAD の札をその帯に出す。
+           字の箱が白い楕円の不透明部分より広い (見出しは箱 327×90、白が残る部分 304×80) ので、見出しと本文の楕円を少し大きくする。 */
+        @media (max-width: 767px) and (max-height: 700px) {
+            .hero-wrapper[data-hero-bg="camera-b"] {
+                align-items: flex-end;
+                padding-bottom: 8px;
+            }
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-video {
+                top: -150px;
+                height: calc(100% + 150px);
+            }
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-content > div {
+                padding-top: 0;
+            }
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-content > div > h1,
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-content > div > p:nth-child(4) {
+                margin-top: 16px;
+            }
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-content > div > div:nth-child(5) {
+                margin-top: 24px;
+            }
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-content > div > p:nth-child(6) {
+                margin-top: 12px;
+            }
+            /* 375×667 などでは、下へ寄せた字の塊の最終行 (注記) が画面の下端まで届くので、右下の再生・一時停止のボタンがその行に重なる。
+               nav (高さ 97px) の下の、バッジの上の字のない絵の帯へ移す。PC と 701px 以上の高さの規則は変えない。 */
+            .hero-mono__pause {
+                top: 113px;
+                bottom: auto;
+            }
+        }
+        /* 低い画面の 428px 以下: 余白を詰めた字の塊の位置 (左 24・上から バッジ 2〜27 / 見出し 43〜133 / 本文 149〜266 / ボタン 290〜388 / 注記 400〜440) に楕円を置き直し、見出し (190px 50px → 205px 58px) と本文 (190px 62px → 205px 68px) を少し広げる。 */
+        @media (max-width: 428px) and (max-height: 700px) {
+            .hero-wrapper[data-hero-bg="camera-b"] .hero-bg-fade {
+                -webkit-mask-image:
+                    radial-gradient(ellipse 165px 24px at 567px 314px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 205px 58px at 571px 388px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 205px 68px at 571px 508px, #000 0, #000 82%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 150px 60px at 541px 639px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 27px at 571px 720px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
+                mask-image:
+                    radial-gradient(ellipse 165px 24px at 567px 314px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 205px 58px at 571px 388px, #000 0, #000 80%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 205px 68px at 571px 508px, #000 0, #000 82%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 150px 60px at 541px 639px, #000 0, #000 78%, rgba(0,0,0,0) 100%),
+                    radial-gradient(ellipse 190px 27px at 571px 720px, #000 0, #000 72%, rgba(0,0,0,0) 100%);
             }
         }
         .hero-wrapper[data-hero-bg="camera-b"] #heroFx,
@@ -638,7 +698,7 @@
              JS やモジュールが失敗しても、文字・ボタン・ナビは HTML と CSS だけで成り立つ。 -->
         <!-- 背景が data-hero-bg="camera-b" のときに出る動画。スマホの幅の <source> を先に (AGENTS.md の R5)。src に ?v= を付けず、差し替えるときは新しい名前の file にする (R1・R2)。 -->
         <video class="hero-bg-video" id="heroBgVideo" muted loop playsinline preload="none" aria-hidden="true" poster="assets/hero-bg/hero-bg-camera-b-still-pc-v2.jpg">
-            <source media="(max-width: 767px)" src="assets/hero-bg/hero-bg-camera-b-sp-v4.mp4" type="video/mp4">
+            <source media="(max-width: 767px)" src="assets/hero-bg/hero-bg-camera-b-sp-v6.mp4" type="video/mp4">
             <source media="(min-width: 768px)" src="assets/hero-bg/hero-bg-camera-b-pc-v2.mp4" type="video/mp4">
         </video>
         <canvas id="heroFx" aria-hidden="true"></canvas>
@@ -653,7 +713,7 @@
                 var pause = document.getElementById('heroPause');
                 if (!video || !pause) return;
                 var narrow = window.matchMedia('(max-width: 767px)');
-                var stills = { narrow: 'assets/hero-bg/hero-bg-camera-b-still-sp-v4.jpg', wide: 'assets/hero-bg/hero-bg-camera-b-still-pc-v2.jpg' };
+                var stills = { narrow: 'assets/hero-bg/hero-bg-camera-b-still-sp-v6b.jpg', wide: 'assets/hero-bg/hero-bg-camera-b-still-pc-v2.jpg' };
                 var setStill = function () { video.setAttribute('poster', narrow.matches ? stills.narrow : stills.wide); };
                 setStill();
                 if (narrow.addEventListener) narrow.addEventListener('change', setStill);
