@@ -1,0 +1,11 @@
+# SPA fallback for GuideScope
+/tools/guidescope/*  /tools/guidescope/index.html  200
+
+# AuditScope: retired weekly digest URLs (pivoted to OSS tool LP, 2026-04-20)
+/tools/auditscope/issues/*  /tools/auditscope/  301
+/tools/auditscope/feed.xml  /tools/auditscope/  301
+
+# Community page: temporarily send visitors to the LINE friend-add page (remove these rules to restore)
+/community  /line-qr  302
+/community/  /line-qr  302
+/community.html  /line-qr  302
